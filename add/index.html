@@ -1,0 +1,60 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Add me on 2du</title>
+<meta property="og:title" content="Add me on 2du">
+<meta property="og:description" content="Tap to send a friend request in 2du, the ADHD planner.">
+<link rel="stylesheet" href="../style.css">
+<style>
+  .player{display:flex;align-items:center;gap:16px}
+  .avatar{width:72px;height:72px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:40px;background:var(--orange);flex:none}
+  .name{font-size:1.5rem;font-weight:800;margin:0}
+  .code{font:700 1.1rem ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--ember);letter-spacing:.04em}
+  .btn{display:block;text-align:center;text-decoration:none;font-weight:800;font-size:1.1rem;padding:16px;border-radius:16px;margin-top:14px}
+  .primary{background:linear-gradient(135deg,var(--ember),var(--orange));color:#fff}
+  .secondary{background:var(--card);color:var(--ember);border:2px solid var(--ember)}
+  .hidden{display:none}
+</style></head><body><main>
+<p><span class="badge">2du</span></p>
+
+<div id="invite" class="hidden">
+  <h1>Add me on 2du</h1>
+  <div class="card player">
+    <div class="avatar" id="avatar">🦊</div>
+    <div><p class="name" id="name"></p><p class="muted" style="margin:0">Player ID</p><div class="code" id="code"></div></div>
+  </div>
+  <a class="btn primary" id="open" href="#">Open in 2du</a>
+  <p class="muted">Tapping this opens 2du and sends a friend request. Once it's accepted, you'll see each other on the friends leaderboard.</p>
+  <h2>Don't have 2du yet?</h2>
+  <a class="btn secondary" href="https://testflight.apple.com/join/g95cE3zF">Get the beta on TestFlight</a>
+  <p class="muted">Install it, open the Players tab once, then come back here and tap <b>Open in 2du</b>. Or tap <b>Add friend</b> in 2du and type the Player ID above.</p>
+</div>
+
+<div id="invalid" class="hidden">
+  <h1>Link not recognised</h1>
+  <p class="muted">This 2du invite link looks incomplete. Ask your friend to share it again, or type their 12-digit Player ID in 2du → Players → Add friend.</p>
+</div>
+
+<script>
+(function () {
+  var m = location.search.match(/[?&]card=([A-Za-z0-9_-]+)/);
+  var card = null;
+  if (m) {
+    try {
+      var b64 = m[1].replace(/-/g, '+').replace(/_/g, '/');
+      while (b64.length % 4) b64 += '=';
+      var json = decodeURIComponent(escape(atob(b64)));
+      card = JSON.parse(json);
+      if (!/^\d{12}$/.test(card.code || '')) card = null;
+    } catch (e) { card = null; }
+  }
+  if (!card) { document.getElementById('invalid').classList.remove('hidden'); return; }
+  var c = card.code;
+  document.getElementById('name').textContent = String(card.name || 'A 2du player').slice(0, 20);
+  document.getElementById('avatar').textContent = String(card.emoji || '🦊').slice(0, 4);
+  if (typeof card.color === 'number') document.getElementById('avatar').style.background = '#' + ('000000' + card.color.toString(16)).slice(-6);
+  document.getElementById('code').textContent = c.slice(0, 4) + '-' + c.slice(4, 8) + '-' + c.slice(8);
+  document.getElementById('open').href = 'twodu://friend?card=' + m[1];
+  document.title = (card.name || 'A friend') + ' on 2du';
+  document.getElementById('invite').classList.remove('hidden');
+})();
+</script>
+</main></body></html>
